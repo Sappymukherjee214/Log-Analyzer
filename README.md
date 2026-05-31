@@ -18,6 +18,7 @@ A professional, zero-dependency Node.js CLI tool and visual analytics suite buil
 This project is built using pure **Node.js** and **Vanilla Web Tech** (HTML/JS/CSS), meaning it has **zero external dependencies**. No `npm install` is required!
 
 ### Prerequisites
+
 - Node.js (v14.0.0 or higher recommended)
 
 ---
@@ -25,20 +26,25 @@ This project is built using pure **Node.js** and **Vanilla Web Tech** (HTML/JS/C
 ## 📖 How to Run
 
 ### 1. Generate Synthetic Log Data
+
 Since server logs can contain sensitive information, we provide a synthetic generator that creates realistic, messy log files containing all the required structural anomalies (stack traces, alternate dates, unit issues, and malformed writes).
 
 Run the generator to create a 20,000-line test log:
+
 ```bash
 node scripts/generator.js test_server.log 20000
 ```
 
 ### 2. Analyze the Logs
+
 Run the analyzer against any log file (including your own!):
+
 ```bash
 node src/cli.js test_server.log
 ```
 
 This will:
+
 1. Parse the entire log file using a memory-safe stream.
 2. Output a summary console table with key system statistics directly in your terminal.
 3. Compile and write a comprehensive visual report to `report.html` in the current directory.
