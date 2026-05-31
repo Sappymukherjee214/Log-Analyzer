@@ -58,8 +58,8 @@
     /* Glassmorphism Styles */
     .glass-card {
       background: var(--glass-bg);
-      backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
       padding: 1.5rem;
@@ -119,6 +119,7 @@
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
+      -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
@@ -401,6 +402,7 @@
       font-size: 0.75rem;
       letter-spacing: 0.05em;
       cursor: pointer;
+      -webkit-user-select: none;
       user-select: none;
     }
 
@@ -664,6 +666,33 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Utility Classes */
+    .text-error {
+      color: var(--color-error);
+    }
+    .margin-bottom-large {
+      margin-bottom: 2rem;
+    }
+    .margin-bottom-medium {
+      margin-bottom: 1rem;
+    }
+    .security-badge-style {
+      display: none;
+      background: var(--color-error);
+      color: white;
+      font-size: 0.7rem;
+      border-radius: 10px;
+      padding: 0.1rem 0.4rem;
+      font-weight: 700;
+    }
+    .anomaly-badge-style {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      border-radius: 10px;
+      padding: 0.1rem 0.4rem;
+    }
   </style>
 </head>
 <body>
@@ -682,7 +711,7 @@
 
     <!-- SYSTEM ALERTS BANNER -->
     <section id="alerts-section" class="alerts-section glass-card">
-      <h2 class="section-title" style="color: var(--color-error);">
+      <h2 class="section-title text-error">
         <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
         Active System Warnings
       </h2>
@@ -719,7 +748,7 @@
     </section>
 
     <!-- INTERACTIVE SECTION -->
-    <section class="glass-card" style="margin-bottom: 2rem;">
+    <section class="glass-card margin-bottom-large">
       <!-- NAVIGATION TABS -->
       <nav class="tabs-nav">
         <button class="tab-btn active" onclick="switchTab('endpoints-tab')">
@@ -729,12 +758,12 @@
         <button class="tab-btn" onclick="switchTab('security-tab')">
           <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
           Security Audit
-          <span id="security-badge-count" style="display:none; background:var(--color-error); color:white; font-size:0.7rem; border-radius:10px; padding:0.1rem 0.4rem; font-weight:700;">0</span>
+          <span id="security-badge-count" class="security-badge-style">0</span>
         </button>
         <button class="tab-btn" onclick="switchTab('anomalies-tab')">
           <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
           Log Anomalies
-          <span id="anomaly-badge-count" style="background:rgba(255,255,255,0.1); color:var(--text-muted); font-size:0.7rem; border-radius:10px; padding:0.1rem 0.4rem;">0</span>
+          <span id="anomaly-badge-count" class="anomaly-badge-style">0</span>
         </button>
       </nav>
 
@@ -771,7 +800,7 @@
 
       <!-- TAB 2: SECURITY AUDIT -->
       <div id="security-tab" class="tab-pane">
-        <h3 style="margin-bottom: 1rem;">IP Profiling & Threats Detected</h3>
+        <h3 class="margin-bottom-medium">IP Profiling & Threats Detected</h3>
         <div id="security-threats-container" class="threat-card-list">
           <!-- populated by JS -->
         </div>
@@ -779,7 +808,7 @@
 
       <!-- TAB 3: LOG ANOMALIES -->
       <div id="anomalies-tab" class="tab-pane">
-        <h3 style="margin-bottom: 1rem;">Gracefully Isolated Log Anomalies</h3>
+        <h3 class="margin-bottom-medium">Gracefully Isolated Log Anomalies</h3>
         <div id="anomalies-container" class="anomaly-list">
           <!-- populated by JS -->
         </div>
@@ -791,8 +820,8 @@
   <!-- DATA EMBED -->
   <script>
     // These template variables will be injected by the generator compiler
-    const ANALYSIS = /* __ANALYSIS_DATA__ */;
-    const ANOMALIES = /* __ANOMALY_DATA__ */;
+    const ANALYSIS = null; // __ANALYSIS_DATA__
+    const ANOMALIES = null; // __ANOMALY_DATA__
 
     // Holds current sorting options
     let currentSortField = 'count';

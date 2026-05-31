@@ -20,8 +20,8 @@ function compileHtmlReport(analysisResults, malformedSamples, outputFilename = '
 
   // Replace placeholders inside the script tags of template
   templateContent = templateContent
-    .replace('/* __ANALYSIS_DATA__ */', analysisPayload)
-    .replace('/* __ANOMALY_DATA__ */', anomalyPayload);
+    .replace('null; // __ANALYSIS_DATA__', analysisPayload)
+    .replace('null; // __ANOMALY_DATA__', anomalyPayload);
 
   const outputPath = path.isAbsolute(outputFilename)
     ? outputFilename
