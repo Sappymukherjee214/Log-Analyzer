@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Log Incident Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #020617 100%);
+      --glass-bg: rgba(15, 23, 42, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-glow: rgba(99, 102, 241, 0.15);
+      
+      --color-primary: #6366f1;
+      --color-primary-hover: #4f46e5;
+      --color-success: #10b981;
+      --color-warning: #f59e0b;
+      --color-error: #ef4444;
+      --color-info: #3b82f6;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dark: #64748b;
+      
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 2rem 1.5rem;
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Glassmorphism Styles */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 16px;
+      pointer-events: none;
+      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.01), 0 0 40px rgba(99, 102, 241, 0.03);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5), 0 0 50px rgba(99, 102, 241, 0.08);
+    }
+
+    /* Header styling */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .title-area h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.25rem;
+    }
+
+    .title-area p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .status-pill.success {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .status-pill.error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .status-pill.warning {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .status-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: currentColor;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 0.5; }
+      50% { transform: scale(1.15); opacity: 1; box-shadow: 0 0 12px currentColor; }
+      100% { transform: scale(0.95); opacity: 0.5; }
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .kpi-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .kpi-value.success { color: var(--color-success); }
+    .kpi-value.warning { color: var(--color-warning); }
+    .kpi-value.error { color: var(--color-error); }
+    .kpi-value.info { color: var(--color-info); }
+
+    .kpi-desc {
+      font-size: 0.75rem;
+      color: var(--text-dark);
+    }
+
+    /* Alerts System Section */
+    .alerts-section {
+      margin-bottom: 2rem;
+      display: none; /* toggled in JS if alerts exist */
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-title svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: currentColor;
+    }
+
+    .alert-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .alert-item {
+      display: flex;
+      gap: 1rem;
+      border-left: 4px solid;
+      background: rgba(15, 23, 42, 0.6);
+      align-items: center;
+    }
+
+    .alert-item.CRITICAL { border-left-color: var(--color-error); }
+    .alert-item.HIGH { border-left-color: var(--color-warning); }
+    .alert-item.WARNING { border-left-color: var(--color-warning); }
+
+    .alert-icon-container {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .alert-item.CRITICAL .alert-icon-container { color: var(--color-error); background: rgba(239, 68, 68, 0.1); }
+    .alert-item.HIGH .alert-icon-container { color: var(--color-warning); background: rgba(245, 158, 11, 0.1); }
+    .alert-item.WARNING .alert-icon-container { color: var(--color-warning); background: rgba(245, 158, 11, 0.1); }
+
+    .alert-content {
+      flex-grow: 1;
+    }
+
+    .alert-content h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .alert-content p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .alert-badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .alert-badge.CRITICAL { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .alert-badge.HIGH { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .alert-badge.WARNING { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: var(--text-main);
+      background: rgba(99, 102, 241, 0.15);
+      box-shadow: inset 0 0 10px rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Filters & Controls */
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      flex-grow: 1;
+      max-width: 400px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem 0.6rem 2.5rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1rem;
+      height: 1rem;
+      fill: var(--text-dark);
+      pointer-events: none;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(15, 23, 42, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+      font-family: 'Outfit', sans-serif;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Method pills */
+    .method-badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-family: 'Outfit', sans-serif;
+      text-align: center;
+      min-width: 50px;
+    }
+
+    .method-badge.GET { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .method-badge.POST { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .method-badge.PUT { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .method-badge.DELETE { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Latency Badges */
+    .latency-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .latency-badge.fast { color: #34d399; }
+    .latency-badge.medium { color: #facc15; }
+    .latency-badge.slow { color: #f87171; }
+
+    /* Status Code Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .status-badge.s2xx { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .status-badge.s3xx { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .status-badge.s4xx { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .status-badge.s5xx { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .status-badge.s- { background: rgba(255, 255, 255, 0.05); color: var(--text-muted); }
+
+    /* Security Threat Layout */
+    .threat-card-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .threat-card {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .threat-header {
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.8);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .threat-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .threat-ip {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .threat-badges {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .severity-badge {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .severity-badge.CRITICAL { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .severity-badge.HIGH { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .severity-badge.MEDIUM { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+
+    .threat-body {
+      padding: 1.25rem;
+    }
+
+    .threat-rule {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      border-left: 3px solid;
+    }
+
+    .threat-rule.CRITICAL { border-left-color: var(--color-error); }
+    .threat-rule.HIGH { border-left-color: var(--color-warning); }
+    .threat-rule.MEDIUM { border-left-color: var(--color-info); }
+
+    .threat-rule h5 {
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .threat-rule p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .violations-table {
+      font-size: 0.8rem;
+    }
+
+    .violations-table th {
+      padding: 0.5rem;
+    }
+
+    .violations-table td {
+      padding: 0.5rem;
+    }
+
+    /* Anomaly Log Inspector styling */
+    .anomaly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .anomaly-card {
+      border: 1px solid var(--glass-border);
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .anomaly-header {
+      padding: 0.75rem 1rem;
+      background: rgba(15, 23, 42, 0.8);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .anomaly-line-num {
+      color: var(--color-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    .anomaly-reason {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .anomaly-code {
+      padding: 1rem;
+      background: #090d16;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+
+    /* Code and Pre formatting */
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 3rem;
+      text-align: center;
+      color: var(--text-dark);
+      font-size: 1.1rem;
+    }
+
+    .empty-state svg {
+      width: 3.5rem;
+      height: 3.5rem;
+      margin-bottom: 1rem;
+      fill: currentColor;
+    }
+
+    /* Inline statistics details charts (Vanilla SVG styling) */
+    .chart-container {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .chart-box {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .svg-chart {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Custom Responsive Adjustments */
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+      
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <!-- HEADER -->
+    <header>
+      <div class="title-area">
+        <h1>On-Call Diagnostic Hub</h1>
+        <p>Dynamic Server Log Incident Report & Analytics Overview</p>
+      </div>
+      <div id="system-status-indicator">
+        <!-- populated by JS -->
+      </div>
+    </header>
+
+    <!-- SYSTEM ALERTS BANNER -->
+    <section id="alerts-section" class="alerts-section glass-card">
+      <h2 class="section-title" style="color: var(--color-error);">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        Active System Warnings
+      </h2>
+      <div id="alert-card-list" class="alert-card-list">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="glass-card kpi-card">
+        <div class="kpi-title">Parse Rate</div>
+        <div class="kpi-value info" id="kpi-parse-rate">0.00%</div>
+        <div class="kpi-desc" id="kpi-parse-desc">0 valid / 0 total lines</div>
+      </div>
+      
+      <div class="glass-card kpi-card">
+        <div class="kpi-title">Server Error Rate</div>
+        <div class="kpi-value" id="kpi-error-rate">0.00%</div>
+        <div class="kpi-desc" id="kpi-error-desc">0 5xx responses</div>
+      </div>
+      
+      <div class="glass-card kpi-card">
+        <div class="kpi-title">Average Latency</div>
+        <div class="kpi-value success" id="kpi-avg-latency">0ms</div>
+        <div class="kpi-desc" id="kpi-latency-p95">p95: 0ms | p99: 0ms</div>
+      </div>
+
+      <div class="glass-card kpi-card">
+        <div class="kpi-title">Anomaly Outliers</div>
+        <div class="kpi-value" id="kpi-anomalies">0</div>
+        <div class="kpi-desc">Skipped lines & stack traces</div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SECTION -->
+    <section class="glass-card" style="margin-bottom: 2rem;">
+      <!-- NAVIGATION TABS -->
+      <nav class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab('endpoints-tab')">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2zm0 8H7v-2h10v2z"/></svg>
+          Endpoint Analytics
+        </button>
+        <button class="tab-btn" onclick="switchTab('security-tab')">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+          Security Audit
+          <span id="security-badge-count" style="display:none; background:var(--color-error); color:white; font-size:0.7rem; border-radius:10px; padding:0.1rem 0.4rem; font-weight:700;">0</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('anomalies-tab')">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          Log Anomalies
+          <span id="anomaly-badge-count" style="background:rgba(255,255,255,0.1); color:var(--text-muted); font-size:0.7rem; border-radius:10px; padding:0.1rem 0.4rem;">0</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: ENDPOINTS -->
+      <div id="endpoints-tab" class="tab-pane active">
+        <div class="controls-row">
+          <h3>SLA Performance by Route</h3>
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input type="text" id="endpoint-search" class="search-input" placeholder="Search paths or methods..." oninput="filterEndpoints()">
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table id="endpoints-table">
+            <thead>
+              <tr>
+                <th onclick="sortEndpoints('method')">Method</th>
+                <th onclick="sortEndpoints('path')">Endpoint Route</th>
+                <th onclick="sortEndpoints('count')">Call Count</th>
+                <th onclick="sortEndpoints('errorRate')">Error Rate</th>
+                <th onclick="sortEndpoints('average')">Avg Latency</th>
+                <th onclick="sortEndpoints('p50')">Median</th>
+                <th onclick="sortEndpoints('p95')">p95</th>
+                <th onclick="sortEndpoints('p99')">p99</th>
+              </tr>
+            </thead>
+            <tbody id="endpoints-table-body">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: SECURITY AUDIT -->
+      <div id="security-tab" class="tab-pane">
+        <h3 style="margin-bottom: 1rem;">IP Profiling & Threats Detected</h3>
+        <div id="security-threats-container" class="threat-card-list">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- TAB 3: LOG ANOMALIES -->
+      <div id="anomalies-tab" class="tab-pane">
+        <h3 style="margin-bottom: 1rem;">Gracefully Isolated Log Anomalies</h3>
+        <div id="anomalies-container" class="anomaly-list">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- DATA EMBED -->
+  <script>
+    // These template variables will be injected by the generator compiler
+    const ANALYSIS = /* __ANALYSIS_DATA__ */;
+    const ANOMALIES = /* __ANOMALY_DATA__ */;
+
+    // Holds current sorting options
+    let currentSortField = 'count';
+    let currentSortAsc = false;
+
+    window.onload = function() {
+      renderDashboard();
+    };
+
+    function renderDashboard() {
+      // 1. KPI Cards
+      document.getElementById('kpi-parse-rate').textContent = ANALYSIS.parseRate + '%';
+      document.getElementById('kpi-parse-desc').textContent = `${ANALYSIS.validRequestsCount.toLocaleString()} parsed / ${ANALYSIS.totalLines.toLocaleString()} total`;
+      
+      const errorRateVal = ANALYSIS.errorRate;
+      const kpiErr = document.getElementById('kpi-error-rate');
+      kpiErr.textContent = errorRateVal + '%';
+      kpiErr.className = 'kpi-value ' + (errorRateVal < 1.0 ? 'success' : (errorRateVal < 3.0 ? 'warning' : 'error'));
+      document.getElementById('kpi-error-desc').textContent = `${ANALYSIS.errorCount.toLocaleString()} server errors`;
+
+      const avgLatVal = ANALYSIS.globalStats.average;
+      const kpiLat = document.getElementById('kpi-avg-latency');
+      kpiLat.textContent = avgLatVal + 'ms';
+      kpiLat.className = 'kpi-value ' + (avgLatVal < 150 ? 'success' : (avgLatVal < 400 ? 'warning' : 'error'));
+      document.getElementById('kpi-latency-p95').textContent = `p50: ${ANALYSIS.globalStats.p50}ms | p95: ${ANALYSIS.globalStats.p95}ms | p99: ${ANALYSIS.globalStats.p99}ms`;
+
+      const kpiAnom = document.getElementById('kpi-anomalies');
+      kpiAnom.textContent = ANALYSIS.malformedCount.toLocaleString();
+      kpiAnom.className = 'kpi-value ' + (ANALYSIS.malformedCount === 0 ? 'success' : (ANALYSIS.malformedCount < 100 ? 'info' : 'warning'));
+
+      // Update badge counts on tabs
+      if (ANALYSIS.securityThreats.length > 0) {
+        const secBadge = document.getElementById('security-badge-count');
+        secBadge.textContent = ANALYSIS.securityThreats.length;
+        secBadge.style.display = 'inline-block';
+      }
+      document.getElementById('anomaly-badge-count').textContent = ANALYSIS.malformedCount.toLocaleString();
+
+      // 2. Alerts Banner
+      const alertsSection = document.getElementById('alerts-section');
+      const alertsList = document.getElementById('alert-card-list');
+      
+      // Determine overall status
+      const systemStatus = document.getElementById('system-status-indicator');
+      if (ANALYSIS.systemAlerts.length > 0) {
+        alertsSection.style.display = 'block';
+        alertsList.innerHTML = ANALYSIS.systemAlerts.map(alert => `
+          <div class="glass-card alert-item ${alert.severity}">
+            <div class="alert-icon-container">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            </div>
+            <div class="alert-content">
+              <h4>
+                <span>${alert.title}</span>
+                <span class="alert-badge ${alert.severity}">${alert.metric} - ${alert.severity}</span>
+              </h4>
+              <p>${alert.description}</p>
+            </div>
+          </div>
+        `).join('');
+
+        const isCritical = ANALYSIS.systemAlerts.some(a => a.severity === 'CRITICAL');
+        systemStatus.innerHTML = `
+          <div class="status-pill ${isCritical ? 'error' : 'warning'}">
+            <span class="status-pulse"></span>
+            ${isCritical ? 'CRITICAL SYSTEM BREACH' : 'DEGRADED PERFORMANCE'}
+          </div>
+        `;
+      } else {
+        alertsSection.style.display = 'none';
+        systemStatus.innerHTML = `
+          <div class="status-pill success">
+            <span class="status-pulse"></span>
+            All Services Healthy
+          </div>
+        `;
+      }
+
+      // 3. Tab Rendering
+      renderEndpointsTable();
+      renderSecurityThreats();
+      renderAnomalies();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.remove('active');
+      });
+
+      // Find trigger button and add active
+      const eventBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+      if (eventBtn) eventBtn.classList.add('active');
+
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    // --- TAB 1: ENDPOINT ANALYSIS ---
+    function renderEndpointsTable() {
+      const tbody = document.getElementById('endpoints-table-body');
+      const searchQuery = document.getElementById('endpoint-search').value.toLowerCase().trim();
+
+      // Filter endpoints
+      let filtered = ANALYSIS.endpoints;
+      if (searchQuery) {
+        filtered = filtered.filter(ep => 
+          ep.path.toLowerCase().includes(searchQuery) ||
+          ep.method.toLowerCase().includes(searchQuery)
+        );
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No matching endpoints found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(ep => {
+        const getLatClass = (ms) => ms < 100 ? 'fast' : (ms < 400 ? 'medium' : 'slow');
+        const getErrClass = (pct) => pct === 0 ? 's2xx' : (pct < 2 ? 's4xx' : 's5xx');
+
+        return `
+          <tr>
+            <td><span class="method-badge ${ep.method}">${ep.method}</span></td>
+            <td><code style="font-size:0.85rem; color:#a5b4fc; font-weight:500;">${ep.path}</code></td>
+            <td style="font-family:'JetBrains Mono',monospace;">${ep.count.toLocaleString()}</td>
+            <td><span class="status-badge ${getErrClass(ep.errorRate)}">${ep.errorRate}%</span></td>
+            <td><span class="latency-badge ${getLatClass(ep.average)}">${ep.average}ms</span></td>
+            <td><span class="latency-badge ${getLatClass(ep.p50)}">${ep.p50}ms</span></td>
+            <td><span class="latency-badge ${getLatClass(ep.p95)}">${ep.p95}ms</span></td>
+            <td><span class="latency-badge ${getLatClass(ep.p99)}">${ep.p99}ms</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterEndpoints() {
+      renderEndpointsTable();
+    }
+
+    function sortEndpoints(field) {
+      if (currentSortField === field) {
+        currentSortAsc = !currentSortAsc;
+      } else {
+        currentSortField = field;
+        currentSortAsc = field === 'path' || field === 'method'; // ascending for text, descending for numbers
+      }
+
+      ANALYSIS.endpoints.sort((a, b) => {
+        let valA = a[field];
+        let valB = b[field];
+
+        if (typeof valA === 'string') {
+          return currentSortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        } else {
+          return currentSortAsc ? valA - valB : valB - valA;
+        }
+      });
+
+      renderEndpointsTable();
+    }
+
+    // --- TAB 2: SECURITY AUDIT ---
+    function renderSecurityThreats() {
+      const container = document.getElementById('security-threats-container');
+      
+      if (ANALYSIS.securityThreats.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <p>No active security threats flagged. System network is clean.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = ANALYSIS.securityThreats.map(threatInfo => {
+        // Calculate max severity of this IP
+        const hasCritical = threatInfo.threats.some(t => t.severity === 'CRITICAL');
+        const hasHigh = threatInfo.threats.some(t => t.severity === 'HIGH');
+        const maxSeverity = hasCritical ? 'CRITICAL' : (hasHigh ? 'HIGH' : 'MEDIUM');
+
+        return `
+          <div class="threat-card">
+            <div class="threat-header">
+              <div class="threat-meta">
+                <span class="threat-ip">${threatInfo.ip}</span>
+                <span class="text-muted" style="font-size:0.8rem;">(${threatInfo.requestsCount} requests)</span>
+              </div>
+              <div class="threat-badges">
+                <span class="severity-badge ${maxSeverity}">${maxSeverity} Threat Score</span>
+              </div>
+            </div>
+            
+            <div class="threat-body">
+              ${threatInfo.threats.map(t => `
+                <div class="threat-rule ${t.severity}">
+                  <h5 style="text-transform:uppercase; font-weight:700;">${t.type}</h5>
+                  <p>${t.description}</p>
+                </div>
+              `).join('')}
+              
+              ${threatInfo.violations.length > 0 ? `
+                <h5 style="margin-bottom:0.5rem; font-size:0.85rem; color:var(--text-muted);">Recent Security Filter Violations:</h5>
+                <div class="table-container" style="max-height: 200px; overflow-y: auto;">
+                  <table class="violations-table">
+                    <thead>
+                      <tr>
+                        <th>Line</th>
+                        <th>Vulnerability Signature Triggered</th>
+                        <th>Target Payload</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${threatInfo.violations.slice(0, 8).map(v => `
+                        <tr>
+                          <td style="color:var(--color-primary); font-family:monospace;">L${v.lineNum}</td>
+                          <td style="color:#fbbf24; font-weight:600;">${v.threatType}</td>
+                          <td><code style="word-break:break-all; font-size:0.75rem; color:#fda4af;">${escapeHTML(v.path)}</code></td>
+                        </tr>
+                      `).join('')}
+                      ${threatInfo.violations.length > 8 ? `<tr><td colspan="3" class="text-muted" style="text-align:center; font-size:0.75rem;">... and ${threatInfo.violations.length - 8} more filters tripped</td></tr>` : ''}
+                    </tbody>
+                  </table>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- TAB 3: ANOMALY LOG INSPECTOR ---
+    function renderAnomalies() {
+      const container = document.getElementById('anomalies-container');
+
+      if (ANOMALIES.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <p>Perfect score! No malformed log lines or stack trace anomalies found.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = ANOMALIES.map(anom => `
+        <div class="anomaly-card">
+          <div class="anomaly-header">
+            <div>Line: <span class="anomaly-line-num">#${anom.lineNum}</span></div>
+            <div class="anomaly-reason">${escapeHTML(anom.reason)}</div>
+          </div>
+          <pre class="anomaly-code"><code>${escapeHTML(anom.content)}</code></pre>
+        </div>
+      `).join('');
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
